@@ -1,7 +1,15 @@
 from subsync.data import descriptions
 import textwrap
+import os
 import sys
 
+# programs that always run in the command line, without --cli; the Windows zip
+# also has the app under the second name, the command WinGet installs
+cmdPrograms = ('subsync-cmd', 'subsync-echo-cmd')
+
+
+def isCmdProgram(path):
+    return os.path.splitext(os.path.basename(path))[0] in cmdPrograms
 
 def parseCmdArgs(argv=None):
     argvReader = ArgvReader(argv or sys.argv)
