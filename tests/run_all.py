@@ -209,6 +209,8 @@ def packageSuffix():
         return '-windows-x64.zip'
     if sys.platform.startswith('linux') and machine in ('x86_64', 'amd64'):
         return '-linux-x86_64.tar.xz'
+    if sys.platform.startswith('linux') and machine in ('aarch64', 'arm64'):
+        return '-linux-aarch64.tar.xz'
     return None
 
 

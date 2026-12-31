@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 # PyInstaller recipe for the Linux build: a portable folder with `subsync`
-# (window, or command line with --cli) and `subsync-cmd` (command line).
+# (window, or command line with --cli) and `subsync-cmd` (command line). Built
+# without wxPython (ARM64), both run in the command line.
 # Debugging data is removed from wxPython and the engine after packaging (see
 # the workflow); stripping every library breaks NumPy's bundled OpenBLAS.
 
