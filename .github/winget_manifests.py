@@ -73,7 +73,7 @@ def manifests(version, url, sha256):
             'PublisherSupportUrl: {home}/issues\n'
             'PackageName: SubSync Echo\n'
             'PackageUrl: {home}\n'
-            'License: GPL-3.0\n'
+            'License: GPL-3.0-only\n'
             'LicenseUrl: {home}/blob/{v}/LICENSE\n'
             'ShortDescription: Syncs subtitles to a video\'s audio, in almost any language.\n'
             'Description: >-\n'

@@ -35,8 +35,8 @@ def subsync(argv=None):
         return 0
 
     if not args.get('cli'):
-        if os.path.basename(os.path.splitext(sys.argv[0])[0]) == 'subsync-cmd':
-            logger.info("running command 'subsync-cmd', starting in headless mode")
+        if cmdargs.isCmdProgram(sys.argv[0]):
+            logger.info("running command '%s', starting in headless mode", os.path.basename(sys.argv[0]))
             args['cli'] = True
         else:
             try:

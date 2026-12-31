@@ -68,13 +68,19 @@ class ReleaseNotesTest(unittest.TestCase):
         self.assertEqual(rn.anchor('## [Unreleased]'), 'unreleased')
 
     def test_the_next_release_page(self):
-        # the real CHANGELOG and template, with Unreleased named as a release
-        changelog = re.sub(r'^## \[Unreleased\]', '## [9.99] - 2026-12-31', read('CHANGELOG.md'),
-                           count=1, flags=re.MULTILINE)
-        body, error = rn.notes(changelog, read('.github', 'release-notes.md'), '9.99')
-        self.assertIsNone(error, 'Unreleased needs Highlights before the next release')
+        # the real CHANGELOG and template, with the newest section that has
+        # entries: Unreleased, named as a release, or on release day, when it
+        # has been renamed, the version about to be tagged
+        changelog = read('CHANGELOG.md')
+        if rn.section(changelog, 'Unreleased')[1]:
+            version = '9.99'
+            changelog = changelog.replace('## [Unreleased]', '## [9.99] - 2026-12-31', 1)
+        else:
+            version = re.search(r'^## \[(\d[^\]]*)\]', changelog, re.MULTILINE).group(1)
+        body, error = rn.notes(changelog, read('.github', 'release-notes.md'), version)
+        self.assertIsNone(error, 'the newest section needs Highlights before the release')
         self.assertNotIn('{{', body)
-        self.assertIn('#999---2026-12-31', body)
+        self.assertIn('#' + rn.anchor(rn.section(changelog, version)[0]), body)
         self.assertLess(len(body.split()), 600, 'a short page')
 
 

@@ -160,6 +160,19 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
+      # the zip is what WinGet installs. It can only give the app its command
+      # names subsync-echo and subsync-echo-cmd by making links, which Windows
+      # allows with administrator rights or Developer Mode; otherwise it puts
+      # the app's folder on PATH, so the names have to exist there
+      - name: Command names for WinGet
+        shell: bash
+        run: |
+          cp dist/subsync/subsync.exe dist/subsync/subsync-echo.exe
+          cp dist/subsync/subsync-cmd.exe dist/subsync/subsync-echo-cmd.exe
+          dist/subsync/subsync-echo-cmd.exe --version
+          # must run in the command line without --cli, not open the window
+          timeout 60 dist/subsync/subsync-echo-cmd.exe
+
       # files for the release page, published by the release job below
       - name: Release files
         if: startsWith(github.ref, 'refs/tags/')

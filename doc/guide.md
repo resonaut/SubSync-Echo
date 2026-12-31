@@ -18,7 +18,8 @@
 - About 1 GB of disk space: 410 MB for the app and 490 MB for the speech model, plus 490 MB for the translation model if your subtitles aren't in English.
 - Internet once, the first time a model is needed, to download it.
 
-**Windows**
+### Windows
+
 1. Download **`subsync-<version>-portable-amd64.exe`** from **[Releases](https://github.com/resonaut/SubSync-Echo/releases/latest)**.
 2. Run it and choose where to unpack, for example `Downloads`. It creates a `subsync` folder.
 3. Open that folder and run **`subsync.exe`**.
@@ -27,7 +28,21 @@ The same app is also available as a zip (`subsync-<version>-windows-x64.zip`). U
 
 Windows may show *"Windows protected your PC"* the first time, because SubSync is new and not yet known to Windows. Click **More info**, then **Run anyway**.
 
-**Linux:** download `subsync-<version>-linux-x86_64.tar.xz`, unpack it anywhere and run the app:
+### Windows, with WinGet
+
+WinGet is the package installer that comes with Windows 11 and up-to-date Windows 10. In a terminal:
+
+```
+winget install --id resonaut.SubSyncEcho --exact
+```
+
+Then open a **new** terminal and run `subsync-echo` to open the app (`subsync-echo-cmd` is the command line version). If version 0.20 says it can't find them, use `subsync` and `subsync-cmd`. It isn't added to the Start menu. It's the same app as the zip above; a new version reaches WinGet some time after it appears under Releases.
+
+To remove it: `winget uninstall --id resonaut.SubSyncEcho --exact`.
+
+### Linux
+
+Download `subsync-<version>-linux-x86_64.tar.xz`, unpack it anywhere and run the app:
 
 ```
 tar xf subsync-<version>-linux-x86_64.tar.xz
