@@ -13,7 +13,7 @@
 
 ## Get started
 
-1. **Windows:** download **`subsync-{{VERSION}}-portable-amd64.exe`** below, run it to unpack, then open **`subsync.exe`** in the new `subsync` folder. **Linux:** download **`subsync-{{VERSION}}-linux-x86_64.tar.xz`**, unpack it and run **`./subsync/subsync`**.
+1. **Windows:** download **`subsync-{{VERSION}}-portable-amd64.exe`** below, run it to unpack, then open **`subsync.exe`** in the new `subsync` folder. **Linux:** download **`subsync-{{VERSION}}-linux-x86_64.tar.xz`**, unpack it and run **`./subsync/subsync`** (on a 64-bit ARM computer, take `linux-aarch64`: it has the [command line version](https://github.com/resonaut/SubSync-Echo/blob/{{VERSION}}/doc/home-server.md) only).
 2. Choose your subtitles and the video, then click **Start**.
 3. When it says **Subtitles synchronized**, click **Save**.
 
