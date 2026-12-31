@@ -51,6 +51,8 @@ tar xf subsync-<version>-linux-x86_64.tar.xz
 
 Nothing is installed; the `subsync` folder holds everything. To remove SubSync, delete that folder, and the models if you like (see [where they are](#where-does-it-keep-its-files-and-can-i-delete-them)). `./subsync/subsync-cmd` is the command line version.
 
+**On a 64-bit ARM computer** (from 0.22), download `subsync-<version>-linux-aarch64.tar.xz` instead. It has the command line version only, `./subsync/subsync-cmd`, without the window: the window library has no ready-made version for ARM Linux. See the [home server guide](home-server.md).
+
 To check that a download wasn't changed, compare its checksum with the `SHA256SUMS` file on the release page ([how](../SECURITY.md#release-files)).
 
 ## Using it

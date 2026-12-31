@@ -9,7 +9,7 @@ The README's accuracy numbers come from tests anyone can run again. One command 
 - **Tears of Steel** (Blender Foundation, CC BY 3.0, 12 minutes): its official English, Spanish, German, Italian, Dutch and Russian subtitles, mistimed as if made for 25 fps instead of 23.976 fps, plus 2.5 seconds.
 - **Sita Sings the Blues** (Nina Paley, public domain, 82 minutes, about a third of its lines sung): community subtitles in English, Spanish, Chinese, Czech and French, mistimed by a 4.3% speed difference plus 9.4 seconds. Song lines and dialogue are scored separately.
 
-**You need:** Windows 10/11 or Linux (x86-64), Python 3.8 or newer (tested with 3.12; only to run the tests, nothing else to install), about 3 GB of free disk space and an internet connection.
+**You need:** Windows 10/11 or Linux (x86-64, or ARM64 from 0.22), Python 3.8 or newer (tested with 3.12; only to run the tests, nothing else to install), about 3 GB of free disk space and an internet connection.
 
 **Run it** from a copy of this repository:
 
@@ -85,7 +85,7 @@ The start of a unit test run says which optional parts it found: with PyAV, fast
 
 ## Building
 
-Windows and Linux packages are built by GitHub Actions; see [.github/workflows/build.yml](../.github/workflows/build.yml) for every step. The exact version of every Python package the builds install is in [.github/constraints.txt](../.github/constraints.txt).
+Windows and Linux packages (Linux for x86-64 and ARM64) are built by GitHub Actions; see [.github/workflows/build.yml](../.github/workflows/build.yml) for every step. The exact version of every Python package the builds install is in [.github/constraints.txt](../.github/constraints.txt).
 
 ## Releasing
 
@@ -93,7 +93,7 @@ Windows and Linux packages are built by GitHub Actions; see [.github/workflows/b
 2. See the release page before tagging: `python .github/release_notes.py 0.21` prints it.
 3. Push a version tag such as `0.21`.
 
-The tag builds the packages and the Docker image ([docker/Dockerfile](../docker/Dockerfile), made from the Linux package), runs the end-to-end tests on both packages and the watch mode test inside the image, and publishes a release and the image (`ghcr.io/resonaut/subsync-echo`, tagged with the version and `latest`) only when they pass. Its page ([.github/release-notes.md](../.github/release-notes.md)) shows the version's highlights and links to its whole section of the changelog for everything else. A tag without a changelog section, or a section without highlights, stops before building.
+The tag builds the packages and the Docker images ([docker/Dockerfile](../docker/Dockerfile), made from the Linux packages for x86-64 and ARM64), runs the end-to-end tests on every package and the watch mode test inside each image, and publishes a release and the images (`ghcr.io/resonaut/subsync-echo`, both under one name, tagged with the version and `latest`) only when they all pass. Its page ([.github/release-notes.md](../.github/release-notes.md)) shows the version's highlights and links to its whole section of the changelog for everything else. A tag without a changelog section, or a section without highlights, stops before building.
 
 **WinGet**, once the release is published: `python .github/winget_manifests.py 0.21` writes the three WinGet files for it into `winget/manifests/r/resonaut/SubSyncEcho/0.21/`, with the address and SHA-256 of the release's Windows zip (taken from GitHub, nothing is downloaded). WinGet installs that zip as a portable app with the commands `subsync-echo` and `subsync-echo-cmd` (the original SubSync is already in WinGet with the short name `subsync`, so ours is `subsync-echo`). WinGet can make those commands only with administrator rights or Developer Mode; otherwise it puts the app's folder on PATH, so the zip also holds the app under these two names. Check the files with `winget validate --manifest <that folder>`, then copy the folder into a fork of [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) and open a pull request there; once Microsoft's checks pass and it's merged, `winget install resonaut.SubSyncEcho` works.
 

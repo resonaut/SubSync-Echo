@@ -7,7 +7,9 @@ If you run a media server such as Jellyfin, Plex or Emby, SubSync Echo can sync 
 - **Watch mode** keeps an eye on your media folders and syncs every new subtitle placed next to its video.
 - **Bazarr** users can have Bazarr run SubSync Echo right after each subtitle it downloads.
 
-Both use the command line version, `subsync-cmd`, which needs no screen. It runs on 64-bit Windows and on Linux on x86-64 (the release's `.tar.xz`), and from 0.21 also as a [Docker image](#docker) for x86-64. *A build for ARM computers (Raspberry Pi and similar) is planned, not built yet.*
+Both use the command line version, `subsync-cmd`, which needs no screen. It runs on 64-bit Windows and on Linux (the release's `.tar.xz`), and from 0.21 also as a [Docker image](#docker).
+
+**ARM computers:** from 0.22, the Linux download and the Docker image also come for 64-bit ARM (`aarch64`), with the command line version only. It's tested on GitHub's ARM64 servers, not on a Raspberry Pi itself yet; on those servers, an 82-minute film took 3 minutes the first time (55 seconds on GitHub's x86-64 server). It needs a 64-bit system (`uname -m` shows `aarch64`) and, without Docker, the same Linux versions as [the other download](guide.md#installing).
 
 ## Watch mode
 
@@ -74,7 +76,7 @@ Then `sudo systemctl enable --now subsync-watch`. The user needs write access to
 
 ## Docker
 
-From 0.21, SubSync Echo comes as a Docker image for x86-64 computers: `ghcr.io/resonaut/subsync-echo`. It holds the same app as the Linux download, without the window, and runs watch mode on the folder `/media` inside it.
+From 0.21, SubSync Echo comes as a Docker image: `ghcr.io/resonaut/subsync-echo`. It's for x86-64 computers, and from 0.22 also for 64-bit ARM; Docker picks the right one by itself. It holds the same app as the Linux download, without the window, and runs watch mode on the folder `/media` inside it.
 
 ```
 docker run -d --name subsync-echo --restart unless-stopped   --user 1000:1000   -v /srv/media:/media   -v /srv/subsync-config:/config   ghcr.io/resonaut/subsync-echo:latest

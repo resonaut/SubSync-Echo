@@ -2,7 +2,7 @@
 # watch mode on /media by default. See doc/home-server.md.
 #
 # Made from the Linux package the release workflow builds and tests, so it is
-# the same app: put the package in this folder as subsync-linux-x86_64.tar.xz
+# the same app: put the package in this folder as subsync-linux.tar.xz
 # and run "docker build -t subsync-echo docker". Ubuntu 22.04 is the system
 # the package is built on.
 FROM ubuntu:22.04
@@ -25,7 +25,7 @@ RUN apt-get update \
     && chmod 777 /config
 
 # unpacks to /opt/subsync
-ADD subsync-linux-x86_64.tar.xz /opt/
+ADD subsync-linux.tar.xz /opt/
 
 # settings, the watch state file and the downloaded models (about 980 MB)
 # all go to /config, so they're kept when the container is replaced; any user

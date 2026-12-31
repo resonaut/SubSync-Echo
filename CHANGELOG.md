@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Add
 
 ## [Unreleased]
 
+### Highlights
+- **For 64-bit ARM computers too.** The Linux download and the Docker image now also come for ARM64, for home servers that run on it. It has the command line and watch mode, without the window. The test films came out as accurate as on other Linux computers. See the [home server guide](doc/home-server.md).
+
+### Added
+- **A Linux package and Docker image for ARM64** (`subsync-<version>-linux-aarch64.tar.xz`; the Docker image has both kinds under one name, and Docker picks the right one). The package has the command line version only, since wxPython, the window library, has no ready-made version for ARM Linux. A release is now published only when the ARM64 package and image pass the same tests as the others. Results on GitHub's ARM64 server: Tears of Steel in 6 languages, its copy with a variable frame rate and Sita Sings the Blues in English, Spanish, Chinese and Czech with 100% of lines within 0.2 s; Sintel as on x86-64 (French, Russian and Chinese 100%, Dutch and Czech every scored line, Japanese refused); watch mode 100%, also inside Docker. It is slower than GitHub's x86-64 server: 35 instead of 21 seconds for Tears of Steel in English, and 3 minutes instead of 55 seconds for Sita Sings the Blues in Spanish (82 minutes, with transcribing and translating). Not tried on a Raspberry Pi yet.
+
 ## [0.21] - 2026-12-31
 
 ### Highlights
