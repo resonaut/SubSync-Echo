@@ -101,6 +101,14 @@ class DownloaderTest(unittest.TestCase):
             d.wait()
         return asset, d._exception and d._exception[1]
 
+    def failedDownload(self, *args, **kw):
+        """A download that must fail, and log why. The expected error is kept
+        out of the output: GitHub marks it red there, as if the test failed."""
+        with self.assertLogs(downloader.logger, 'ERROR') as logs:
+            res = self.download(*args, **kw)
+        self.assertIn('updater failed', logs.output[0])
+        return res
+
     def installed(self):
         return sorted(os.listdir(self.assetdir)) if os.path.isdir(self.assetdir) else []
 
@@ -110,7 +118,7 @@ class DownloaderTest(unittest.TestCase):
         self.assertEqual(self.installed(), ['eng.dict', 'models'])
 
     def test_signature_download_failure_reported_as_such(self):
-        asset, err = self.download(zipBytes('eng.dict'),
+        asset, err = self.failedDownload(zipBytes('eng.dict'),
                 signature=requests.ConnectionError('network down'))
         self.assertIsInstance(err, Error)
         self.assertEqual(err.message, "Couldn't download asset signature")
@@ -121,7 +129,7 @@ class DownloaderTest(unittest.TestCase):
     def test_signature_mismatch_reported_as_such(self):
         def verify(hash, sig):
             raise ValueError('signature does not match')
-        asset, err = self.download(zipBytes('eng.dict'), verify=verify)
+        asset, err = self.failedDownload(zipBytes('eng.dict'), verify=verify)
         self.assertIsInstance(err, Error)
         self.assertEqual(err.message, 'Signature verification failed')
         self.assertIn('signature does not match', err.fields['reason'])
@@ -129,7 +137,7 @@ class DownloaderTest(unittest.TestCase):
         self.assertEqual(asset.removed, 0, 'the installed asset must be kept')
 
     def test_bad_archive_not_installed(self):
-        asset, err = self.download(zipBytes('eng.dict', '../evil.txt'))
+        asset, err = self.failedDownload(zipBytes('eng.dict', '../evil.txt'))
         self.assertIsInstance(err, Error)
         self.assertEqual(err.message, 'Asset installation failed')
         self.assertFalse(os.path.exists(os.path.join(self.assetdir, '..', 'evil.txt')))

@@ -43,7 +43,7 @@ jobs:
     steps:
       # a pull request is checked out merged into master: the commit before is
       # master itself
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
 
@@ -62,7 +62,7 @@ jobs:
           fi
           echo "build=$build" | tee -a "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -83,11 +83,11 @@ jobs:
       FFMPEG_NAME: ffmpeg-5.1.2-full_build-shared
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -96,7 +96,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: python .github/release_notes.py "${{ github.ref_name }}" release-notes.md
 
-      - uses: microsoft/setup-msbuild@v2
+      - uses: microsoft/setup-msbuild@v3
 
       - name: Get sphinxbase and pocketsphinx sources
         shell: bash
@@ -197,13 +197,13 @@ jobs:
           portable-test/subsync/subsync-cmd.exe --version
           rm -rf portable-test
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: subsync-windows-x64
           path: dist/subsync
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: subsync-portable-windows-x64
           path: ${{ env.PORTABLE }}
@@ -235,7 +235,7 @@ jobs:
           cp "$PORTABLE" release/
           ls -l release
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: startsWith(github.ref, 'refs/tags/')
         with:
           name: release-windows
@@ -261,11 +261,11 @@ jobs:
       PREFIX: ${{ github.workspace }}/deps/install
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -358,7 +358,7 @@ jobs:
           unpack-test/subsync/subsync-cmd --version
           rm -rf unpack-test
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: subsync-linux-${{ matrix.arch }}
           path: release/*
@@ -375,19 +375,19 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: subsync-windows-x64
           path: app
 
       # Tears of Steel (372 MB) and the speech and translation models (980 MB)
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             e2e-data/tears-of-steel
@@ -395,14 +395,14 @@ jobs:
           key: e2e-tears-of-steel-${{ runner.os }}-v2
 
       # full-length, music-heavy film (481 MB and its subtitles)
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: e2e-data/sita
           key: e2e-sita-${{ runner.os }}-v2
 
       # Sintel (674 MB) and a variable frame rate copy of
       # Tears of Steel, made with PyAV
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             e2e-data/sintel
@@ -421,7 +421,7 @@ jobs:
 
       # Whisper's output differs a little between machines: keep the
       # transcripts to see which lines decided a result
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: e2e-windows
@@ -446,13 +446,13 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: subsync-linux-${{ matrix.arch }}
           path: download
@@ -462,7 +462,7 @@ jobs:
           mkdir app
           tar xJf download/*.tar.xz -C app
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             e2e-data/tears-of-steel
@@ -470,14 +470,14 @@ jobs:
           key: e2e-tears-of-steel-${{ runner.os }}-v2
 
       # full-length, music-heavy film (481 MB and its subtitles)
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: e2e-data/sita
           key: e2e-sita-${{ runner.os }}-v2
 
       # Sintel (674 MB) and a variable frame rate copy of
       # Tears of Steel, made with PyAV
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             e2e-data/sintel
@@ -491,7 +491,7 @@ jobs:
       - name: End-to-end tests
         run: python tests/run_all.py e2e --films all --app app/subsync/subsync-cmd
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: e2e-linux-${{ matrix.arch }}
@@ -518,9 +518,9 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: subsync-linux-${{ matrix.arch }}
           path: download
@@ -538,7 +538,7 @@ jobs:
           grep -q 'speech recognition (Whisper): available$' version.txt
           grep -q 'translation: available$' version.txt
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             e2e-data/tears-of-steel
@@ -552,7 +552,7 @@ jobs:
           mkdir -p ~/.cache/huggingface
           python3 tests/run_all.py e2e --films watch --app "docker run --rm --user $(id -u):$(id -g) -v $PWD:$PWD -v $HOME/.cache/huggingface:/config/.cache/huggingface subsync-echo:test"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: e2e-docker-${{ matrix.arch }}
@@ -565,7 +565,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         run: docker save subsync-echo:test | gzip > image-${{ matrix.arch }}.tar.gz
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: startsWith(github.ref, 'refs/tags/')
         with:
           name: docker-image-${{ matrix.arch }}
@@ -609,9 +609,9 @@ jobs:
       contents: write
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: files
           pattern: '{release-windows,subsync-linux-*}'
@@ -627,7 +627,7 @@ jobs:
           python3 .github/release_notes.py "$TAG" release-notes.md
           gh release create "$TAG" files/* --title "SubSync Echo $TAG" --notes-file release-notes.md
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: images
           pattern: docker-image-*
