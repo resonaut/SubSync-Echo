@@ -29,7 +29,9 @@ import statistics
 import subprocess
 import sys
 import time
-import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fetch import fetch     # noqa: E402
 
 VIDEO_URL = 'https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov'
 SUBS_URL = 'https://download.blender.org/demo/movies/ToS/subtitles/TOS-{}.srt'
@@ -95,9 +97,7 @@ def download(data):
     for url, name in files:
         path = os.path.join(data, name)
         if not os.path.exists(path):
-            print('downloading', url, flush=True)
-            urllib.request.urlretrieve(url, path + '.part')
-            os.replace(path + '.part', path)
+            fetch(url, path)
 
 
 def main():

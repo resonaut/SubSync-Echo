@@ -37,10 +37,10 @@ import statistics
 import subprocess
 import sys
 import time
-import urllib.request
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fetch import fetch                                    # noqa: E402
 from tears_of_steel import readSrt, writeSrt              # noqa: E402
 import tears_of_steel as tos                               # noqa: E402
 
@@ -111,25 +111,6 @@ def judge(gate, res):
         rule = 'no file, or ' + rule
         return res is None or res['within'] >= gate[1], rule
     return res is not None and res['within'] >= gate[1], rule
-
-
-def fetch(url, path):
-    """Downloads url to path; a dropped connection can end a download early
-    without an error, so the size is checked."""
-    print('downloading', url, flush=True)
-    req = urllib.request.Request(url, headers={ 'User-Agent': 'subsync-e2e-test' })
-    with urllib.request.urlopen(req) as src, open(path + '.part', 'wb') as dst:
-        total, done = int(src.headers.get('Content-Length') or 0), 0
-        while True:
-            chunk = src.read(1 << 20)
-            if not chunk:
-                break
-            dst.write(chunk)
-            done += len(chunk)
-    if total and done != total:
-        os.remove(path + '.part')
-        raise IOError('download of {} cut off: {} of {} bytes, please run again'.format(url, done, total))
-    os.replace(path + '.part', path)
 
 
 def makeVfr(src, dst):
