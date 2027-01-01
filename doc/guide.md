@@ -36,9 +36,9 @@ WinGet is the package installer that comes with Windows 11 and up-to-date Window
 winget install --id resonaut.SubSyncEcho --exact
 ```
 
-Then open a **new** terminal and run `subsync-echo` to open the app (`subsync-echo-cmd` is the command line version). If version 0.20 says it can't find them, use `subsync` and `subsync-cmd`. It isn't added to the Start menu. It's the same app as the zip above; a new version reaches WinGet some time after it appears under Releases.
+Then open a **new** terminal and run `subsync-echo` to open the app (`subsync-echo-cmd` is the command line version). It isn't added to the Start menu. It's the same app as the zip above; a new version reaches WinGet some time after it appears under Releases.
 
-To remove it: `winget uninstall --id resonaut.SubSyncEcho --exact`.
+To remove it: `winget uninstall --id resonaut.SubSyncEcho --exact`. WinGet may leave the app's old folder in your PATH setting and say so. It's harmless: the folder itself is gone.
 
 ### Linux
 
