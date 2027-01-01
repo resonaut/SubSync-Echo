@@ -15,9 +15,25 @@
 
 <p align="center"><b><a href="https://github.com/resonaut/SubSync-Echo/releases/latest">⬇ Download for Windows or Linux</a></b> · <a href="https://resonaut.github.io/SubSync-Echo/">Website</a> · <a href="doc/guide.md">User guide</a> · <a href="CHANGELOG.md">What's new</a> · <a href="#questions">Questions</a></p>
 
+## Install
+
+**Windows**, with WinGet:
+
+```powershell
+winget install --id resonaut.SubSyncEcho --exact
+```
+
+Then open a **new** terminal and run `subsync-echo`. It isn't added to the Start menu.
+
+**Windows, without WinGet:** download `subsync-<version>-portable-amd64.exe` from [Releases](https://github.com/resonaut/SubSync-Echo/releases/latest), run it to unpack, and open **`subsync.exe`** in the new `subsync` folder.
+
+**Linux:** download the `.tar.xz` from [Releases](https://github.com/resonaut/SubSync-Echo/releases/latest), unpack it and run `./subsync/subsync`.
+
+More about installing and removing it: [user guide](doc/guide.md#installing). For a media server, there's also a [Docker image](doc/home-server.md#docker).
+
 ## Quick start
 
-1. **Download** `subsync-<version>-portable-amd64.exe` from [Releases](https://github.com/resonaut/SubSync-Echo/releases/latest), run it to unpack, and open **`subsync.exe`** in the new `subsync` folder. On Linux, unpack the `.tar.xz` and run `./subsync/subsync` ([details](doc/guide.md#installing)). On Windows you can also install it with `winget install resonaut.SubSyncEcho` ([how](doc/guide.md#windows-with-winget)).
+1. **Open SubSync Echo.**
 2. **Choose your subtitles and your video,** check the language of the subtitles (filled in from the file name or the text), and click **Start**.
 3. When it says **Subtitles synchronized**, click **Save**.
 
