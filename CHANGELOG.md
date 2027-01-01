@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Add
 - **Installing comes first in the README,** with the WinGet command in a box you can copy.
 - **Pull requests are tested before they are merged,** with ten numbered checks: unit tests, the Windows, Linux and Docker builds, and all the film tests on Windows, Linux x86-64 and Linux ARM64. The same checks run after a merge and before a release; until now the film tests ran only before a release or when started by hand.
 - **The film tests no longer wait forever for a download.** One that gets stuck, is far too slow or is cut off is tried again, going on from where it stopped when the server allows it, and the log shows its progress. In the first run of the checks above, one job spent 88 minutes on a film the others got in 22 and 33, until its time limit ended it.
+- **Cleaner check pages:** the build uses the current versions of GitHub's own steps, and a test that passes no longer prints an error GitHub marked red.
 
 ## [0.21] - 2026-12-31
 
