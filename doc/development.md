@@ -72,9 +72,9 @@ The columns of the tables:
 | `python tests/run_all.py e2e --app "python run.py"` | test the app run from source |
 | `python tests/run_all.py --install` | first install the unit tests' packages at the versions the release builds use |
 
-The start of a unit test run says which optional parts it found: with PyAV, faster-whisper and the built SubSync engine, more unit tests run; without them, those are skipped, not failed. GitHub Actions runs the unit tests on every push and the end-to-end tests before every release, with this same command.
+The start of a unit test run says which optional parts it found: with PyAV, faster-whisper and the built SubSync engine, more unit tests run; without them, those are skipped, not failed. GitHub Actions runs all of them with this same command (see [Checks on pull requests](#checks-on-pull-requests)).
 
-**Watch mode** (`--films watch`) makes a small media library with a copy of Tears of Steel and runs `subsync-cmd --cli watch --once` four times: on the first start with only the video there (nothing is synced); after its Spanish subtitles arrive, mistimed (they are synced in place, every line within 0.2 s, the original kept as `.orig`, and a subtitle without a language in its name left alone); once more (nothing is synced again); and after the video is replaced (synced again from the kept original). It fails the run if any step doesn't do that, and GitHub Actions runs it before every release.
+**Watch mode** (`--films watch`) makes a small media library with a copy of Tears of Steel and runs `subsync-cmd --cli watch --once` four times: on the first start with only the video there (nothing is synced); after its Spanish subtitles arrive, mistimed (they are synced in place, every line within 0.2 s, the original kept as `.orig`, and a subtitle without a language in its name left alone); once more (nothing is synced again); and after the video is replaced (synced again from the kept original). It fails the run if any step doesn't do that, and GitHub Actions runs it with the other end-to-end tests.
 
 **Two more films** gate releases from 0.21, like Tears of Steel and Sita: a release is published only when every language meets its limit, on Windows and on Linux. Lines the answer key can't score are left out and listed as "not scored": a line shown for no time at all (the Czech file's translator credit at 0:00) and a line with another subtitle's number and timing inside its text (a broken block in the Dutch file). How many lines each language leaves out is pinned (Dutch 1, Czech 1, the others none), so a changed file or rule fails the test instead of raising a score unnoticed. Japanese may be refused (shown as "pass (refused)"), since it has never synced yet. The limits were set from the results of the code they first ran with: they catch a result getting worse, they aren't an outside standard. `more_films.py --report-only` shows the results without judging them.
 
@@ -82,6 +82,22 @@ The start of a unit test run says which optional parts it found: with PyAV, fast
 |---|---|---|---|
 | **Tears of Steel, variable frame rate** (`--films tos-vfr`) | the film converted on your computer so its frame rate changes every few seconds (24, 12 and 16 frames per second), as in phone and screen recordings; English and Spanish subtitles. SubSync times `.srt` subtitles by the audio, so this checks that it reads such a file correctly. | each language: at least 95% within 0.2 s | both languages: every line within 0.2 s |
 | **[Sintel](https://durian.blender.org)** (Blender Foundation, CC BY 3.0, 15 minutes; `--films sintel`) | very little dialogue (26 lines) and much music; its official Japanese, French, Dutch, Russian, Chinese and Czech subtitles on the English audio, mistimed as 25 fps on the 24 fps film plus 2.5 s | French, Russian, Chinese: at least 95% within 0.2 s; Dutch, Czech: every scored line; Japanese: no file, or at least 95% (a wrong file fails) | French, Russian and Chinese: every line within 0.2 s; Dutch and Czech: every spoken line (the other line is broken in the Dutch file, a translator credit in the Czech one); Japanese: no file saved. Whisper hears only 14 short lines in the whole film, so SubSync times them by their words (see the CHANGELOG) |
+
+## Checks on pull requests
+
+Every pull request into `master` gets ten checks, listed at the bottom of its page:
+
+| Check | What it does |
+|---|---|
+| 01. Unit tests | the unit tests that need no build; nothing else starts when they fail |
+| 02–04. Windows, Linux x86-64 and Linux ARM64 build | builds the app, runs the unit tests again with its engine and tries the finished package |
+| 05–06. Docker, x86-64 and ARM64 | builds the image and runs the watch mode test inside it |
+| 07–09. Film tests | the end-to-end tests, every film, on the three packages. The accuracy tables are on the run's **Summary** page |
+| 10. All checks passed | passes only when all the others did |
+
+They take about 20 minutes, or more than an hour when GitHub no longer has its copy of the films (it deletes copies unused for a week). The same checks run after a merge, which keeps that copy for the next pull request, and before a release. A pull request that changes only text (`.md` files, the website, images in `doc/`) gets the first and the last check; the others are skipped. Pull requests can't publish anything: only the release job, which runs for version tags, may write to the repository.
+
+To stop merges that fail, require **10. All checks passed** in the repository's branch rules; it is the only one that needs to be required.
 
 ## Building
 

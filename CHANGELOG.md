@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Add
 ### Added
 - **A Linux package and Docker image for ARM64** (`subsync-<version>-linux-aarch64.tar.xz`; the Docker image has both kinds under one name, and Docker picks the right one). The package has the command line version only, since wxPython, the window library, has no ready-made version for ARM Linux. A release is now published only when the ARM64 package and image pass the same tests as the others. Results on GitHub's ARM64 server: Tears of Steel in 6 languages, its copy with a variable frame rate and Sita Sings the Blues in English, Spanish, Chinese and Czech with 100% of lines within 0.2 s; Sintel as on x86-64 (French, Russian and Chinese 100%, Dutch and Czech every scored line, Japanese refused); watch mode 100%, also inside Docker. It is slower than GitHub's x86-64 server: 35 instead of 21 seconds for Tears of Steel in English, and 3 minutes instead of 55 seconds for Sita Sings the Blues in Spanish (82 minutes, with transcribing and translating). Not tried on a Raspberry Pi yet.
 
+### Changed
+- **Pull requests are tested before they are merged,** with ten numbered checks: unit tests, the Windows, Linux and Docker builds, and all the film tests on Windows, Linux x86-64 and Linux ARM64. The same checks run after a merge and before a release; until now the film tests ran only before a release or when started by hand.
+- **The film tests no longer wait forever for a download.** One that gets stuck, is far too slow or is cut off is tried again, going on from where it stopped when the server allows it, and the log shows its progress. In the first run of the checks above, one job spent 88 minutes on a film the others got in 22 and 33, until its time limit ended it.
+
 ## [0.21] - 2026-12-31
 
 ### Highlights

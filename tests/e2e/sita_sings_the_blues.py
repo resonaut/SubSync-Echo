@@ -37,9 +37,9 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fetch import fetch                                     # noqa: E402
 from tears_of_steel import parseTime, writeSrt, compare     # noqa: E402
 
 VIDEO = 'RzTg7YXuy34.mp4'
@@ -88,22 +88,7 @@ def download(data, langs):
     for url, name in files:
         path = os.path.join(data, name)
         if not os.path.exists(path):
-            print('downloading', url, flush=True)
-            req = urllib.request.Request(url, headers={ 'User-Agent': 'subsync-e2e-test' })
-            with urllib.request.urlopen(req) as src, open(path + '.part', 'wb') as dst:
-                total, done = int(src.headers.get('Content-Length') or 0), 0
-                while True:
-                    chunk = src.read(1 << 20)
-                    if not chunk:
-                        break
-                    dst.write(chunk)
-                    done += len(chunk)
-            # a dropped connection can end the download early without an error
-            if total and done != total:
-                os.remove(path + '.part')
-                raise IOError('download of {} cut off: {} of {} bytes, please run again'.format(
-                    name, done, total))
-            os.replace(path + '.part', path)
+            fetch(url, path)
 
 
 def speechOverSongs():

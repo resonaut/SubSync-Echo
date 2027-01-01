@@ -16,13 +16,63 @@ on:
       - 'web/**'                    # the original SubSync's browser version, not built here
       - 'snap/**'                   # snap packaging, not built here
       - '.gitignore'
+  # every pull request into master gets the numbered checks below; one that
+  # changes only text gets the unit tests and the last check (see unit)
+  pull_request:
+    branches: [ master ]
   workflow_dispatch:
 
+# only the release job may write (it asks for it itself)
 permissions:
-  contents: write
+  contents: read
+
+# a new push to a pull request replaces the run of the one before
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # the tests that need no build come first: they take a minute or two, and
+  # nothing else starts when they fail
+  unit:
+    name: 01. Unit tests
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    outputs:
+      build: ${{ steps.changes.outputs.build }}
+    steps:
+      # a pull request is checked out merged into master: the commit before is
+      # master itself
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      # the same files as paths-ignore above. Not paths-ignore for pull
+      # requests too: the last check would then never appear
+      - name: What changed
+        id: changes
+        run: |
+          build=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(git diff --name-only HEAD^1 HEAD)
+            echo "$files"
+            if ! grep -qvE '\.md$|^(doc|docs|web|snap|\.github/ISSUE_TEMPLATE)/|^\.gitignore$' <<< "$files"; then
+              build=false
+            fi
+          fi
+          echo "build=$build" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Unit tests
+        run: python tests/run_all.py --install -v
+
   windows:
+    name: 02. Windows build
+    needs: unit
+    if: needs.unit.outputs.build == 'true'
     runs-on: windows-2022
     env:
       # last pocketsphinx revision before the 5.0 rewrite: the engine uses its
@@ -193,6 +243,9 @@ jobs:
           compression-level: 0
 
   linux:
+    name: ${{ matrix.check }}
+    needs: unit
+    if: needs.unit.outputs.build == 'true'
     # the oldest supported Ubuntu: the build runs on it and newer Linux
     # systems (glibc 2.35 or later)
     # x86-64 and ARM64 (Raspberry Pi 4 and 5, ARM servers)
@@ -200,8 +253,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { arch: x86_64, runner: ubuntu-22.04 }
-          - { arch: aarch64, runner: ubuntu-22.04-arm }
+          - { arch: x86_64, runner: ubuntu-22.04, check: '03. Linux build, x86-64' }
+          - { arch: aarch64, runner: ubuntu-22.04-arm, check: '04. Linux build, ARM64' }
     runs-on: ${{ matrix.runner }}
     env:
       POCKETSPHINX_REF: 588ab6371a1e1c94c10d4ad772b0c4732e1905e6
@@ -312,10 +365,12 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-  # end-to-end test of each package on a free film (see tests/e2e): on version
-  # tags, before the release is published, and when started by hand
+  # end-to-end tests of each package on free films (see tests/e2e), on every
+  # build. After a merge too: GitHub keeps the downloaded films per branch, and
+  # pull requests and version tags can use only master's. Without a kept copy,
+  # downloading them can take most of an hour
   e2e-windows:
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    name: 07. Film tests, Windows
     needs: windows
     runs-on: windows-2022
     timeout-minutes: 90
@@ -380,14 +435,14 @@ jobs:
             e2e-data/temp/*/subsync-transcripts
 
   e2e-linux:
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    name: ${{ matrix.check }}
     needs: linux
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { arch: x86_64, runner: ubuntu-22.04 }
-          - { arch: aarch64, runner: ubuntu-22.04-arm }
+          - { arch: x86_64, runner: ubuntu-22.04, check: '08. Film tests, Linux x86-64' }
+          - { arch: aarch64, runner: ubuntu-22.04-arm, check: '09. Film tests, Linux ARM64' }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     steps:
@@ -450,16 +505,16 @@ jobs:
             e2e-data/temp/*/subsync-transcripts
 
   # the Docker image for home servers (docker/Dockerfile), made from the Linux
-  # package: built and checked on every build; on version tags and manual runs
-  # the watch mode end-to-end test also runs inside it
+  # package, with the watch mode end-to-end test run inside it
   docker:
+    name: ${{ matrix.check }}
     needs: linux
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { arch: x86_64, runner: ubuntu-22.04 }
-          - { arch: aarch64, runner: ubuntu-22.04-arm }
+          - { arch: x86_64, runner: ubuntu-22.04, check: '05. Docker, x86-64' }
+          - { arch: aarch64, runner: ubuntu-22.04-arm, check: '06. Docker, ARM64' }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
@@ -484,7 +539,6 @@ jobs:
           grep -q 'translation: available$' version.txt
 
       - uses: actions/cache@v4
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         with:
           path: |
             e2e-data/tears-of-steel
@@ -494,13 +548,12 @@ jobs:
       # the same test as on the packages, with the app in the container: the
       # work folder is mounted at the same path, the models from the cache
       - name: Watch mode in the container
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         run: |
           mkdir -p ~/.cache/huggingface
           python3 tests/run_all.py e2e --films watch --app "docker run --rm --user $(id -u):$(id -g) -v $PWD:$PWD -v $HOME/.cache/huggingface:/config/.cache/huggingface subsync-echo:test"
 
       - uses: actions/upload-artifact@v4
-        if: always() && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch')
+        if: always()
         with:
           name: e2e-docker-${{ matrix.arch }}
           path: |
@@ -519,11 +572,38 @@ jobs:
           path: image-${{ matrix.arch }}.tar.gz
           compression-level: 0
 
+  # one check that stands for all the others: the only one to require in the
+  # repository's settings. Skipped builds count as passed only when unit said
+  # that nothing needs building
+  all-checks:
+    name: 10. All checks passed
+    if: always()
+    needs: [ unit, windows, linux, docker, e2e-windows, e2e-linux ]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          BUILD: ${{ needs.unit.outputs.build }}
+        shell: python
+        run: |
+          import json, os, sys
+          allowed = ['success']
+          if os.environ['BUILD'] == 'false':
+              print('Only text changed: nothing to build.')
+              allowed.append('skipped')
+          results = { name: job['result'] for name, job in json.loads(os.environ['NEEDS']).items() }
+          for name, result in results.items():
+              print('{}: {}'.format(name, result))
+          sys.exit(0 if all(r in allowed for r in results.values()) else 1)
+
   release:
+    name: Publish release
     # version tags publish both builds on one release page, and the Docker
     # image, after all of them pass the end-to-end tests
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [ windows, linux, e2e-windows, e2e-linux, docker ]
+    needs: all-checks
     runs-on: ubuntu-22.04
     permissions:
       contents: write
